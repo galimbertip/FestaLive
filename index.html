@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   FestaLive — l'app per animare le feste
-  Prodotto da GPverse · V.1.1.0
+  Prodotto da GPverse · V.1.2.0
   (c) GPverse. Tutti i diritti riservati.
 -->
 <html lang="it">
@@ -9,9 +9,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FestaLive</title>
-<meta name="claude:search" content="FestaLive è un'app per animare le feste con due modalità: DJ, con doppio disco, mixer digitale (equalizzatore, filtro, fader, VU meter, crossfader) e scaletta della serata con fasi, curva dell'energia e orari, e Karaoke, per far cantare gli ospiti con testi sincronizzati, coda dei cantanti, rimozione della voce e classifica dei voti. Look da serata in discoteca con due vinili che girano, toni vino scuro, corallo e oro. Simile a una console DJ a due piatti e a una macchina karaoke da salotto.">
+<meta name="claude:search" content="FestaLive è un'app per animare le feste con due modalità: DJ, con doppio disco, mixer digitale (equalizzatore, filtro, fader, VU meter, crossfader) e scaletta della serata con fasi, curva dell'energia e orari, e Karaoke, per far cantare gli ospiti con testi sincronizzati, coda dei cantanti, rimozione della voce e classifica dei voti. Console a tutto schermo per PC 16:9, look da serata in discoteca con due vinili che girano, toni vino scuro, corallo e oro. Simile a una console DJ a due piatti e a una macchina karaoke da salotto.">
 <meta name="author" content="GPverse">
-<meta name="generator" content="GPverse FestaLive V.1.1.0">
+<meta name="generator" content="GPverse FestaLive V.1.2.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c0b16'/%3E%3Ccircle cx='28' cy='34' r='20' fill='%23ffd23f'/%3E%3Cpath d='M12 30h32M10 38h36M16 22h24M16 46h24M28 14v40M19 16q-6 18 0 36M37 16q6 18 0 36' stroke='%231c0b16' stroke-width='2' fill='none'/%3E%3Crect x='42' y='8' width='12' height='22' rx='6' fill='%23ff5a5f'/%3E%3Cpath d='M48 30v10' stroke='%23ff5a5f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -62,7 +62,9 @@ main .wrap{padding-block:20px 40px}
 .deck{display:grid;gap:10px;align-content:start;align-self:start;border-top:5px solid var(--dc)}
 #deckA{--dc:var(--acc)}#deckB{--dc:var(--teal)}
 .deck.air{box-shadow:0 0 0 2px var(--dc) inset}
-.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center}
+.deck{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"h v" "c c"}
+.dhead{grid-area:h;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.deck .vinyl{grid-area:v}.dctl{grid-area:c;display:grid;gap:10px}
 .dl{font-family:Unbounded,sans-serif;font-weight:800;font-size:26px;color:var(--dc)}
 .dt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 .da{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -89,6 +91,7 @@ input[type=range]{min-height:auto;padding:0;accent-color:var(--dc,var(--acc));wi
 .knob{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;color:var(--mute);gap:0 6px;align-items:center}
 .knob input{grid-column:1/-1}
 .knob output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.sbody,.knobs{display:grid;gap:6px}
 .fadebox{display:flex;gap:8px;justify-content:center;align-items:stretch;height:150px;margin-top:4px}
 input.vf{writing-mode:vertical-lr;direction:rtl;width:36px;height:150px}
 .vu{width:12px;background:#0006;border-radius:4px;display:flex;flex-direction:column-reverse;overflow:hidden}
@@ -129,6 +132,62 @@ button.ld.on{background:var(--dc);color:#1c0b16}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);margin-top:10px}
 .drop.over{border-color:var(--acc);color:var(--ink)}
 @media(max-width:560px){ol.set li{grid-template-columns:44px minmax(0,1fr)}ol.set li .tools{grid-column:1/-1;justify-content:flex-start}}
+
+
+/* PC: layout largo */
+@media (min-width:1100px){
+  header .wrap{padding-block:6px}
+  .brand svg{width:34px;height:34px}.brand h1{font-size:20px}
+  .wrap{max-width:none;padding-inline:20px}
+  main .wrap{padding-block:12px}
+  footer{padding:4px 16px 8px;font-size:12px}
+  #dj:not([hidden]){display:grid;gap:12px}
+  .djtop{margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"a m b"}
+  .deck{align-self:stretch;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"h h" "v c";align-content:center;column-gap:20px}
+  .deck .vinyl{width:100%;max-width:clamp(140px,28vh,320px);justify-self:center;align-self:center}
+  .dt{font-size:20px}
+  .panel{padding:14px}
+  .mixer{gap:8px;align-content:center}
+  .mixT{display:none}
+  .sbody{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .knobs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
+  .knobs .kill{grid-column:1/-1}
+  .fadebox{height:clamp(100px,14vh,170px);margin:0}input.vf{height:clamp(100px,14vh,170px)}
+  .mst .fadebox{height:clamp(110px,17vh,190px)}.mst input.vf{height:clamp(110px,17vh,190px)}
+  .xfbox{padding:10px;gap:6px}
+  .xfbox .row{flex-wrap:nowrap}
+  .mixer{display:flex;flex-direction:column}
+  #viz{flex:1 1 0;min-height:44px;height:auto}
+  .mixer>.note{display:none}
+  #dj>.panel{display:grid;grid-template-columns:minmax(220px,.28fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px;min-height:0}
+  #dj>.panel .sethead{grid-column:1/-1;margin-bottom:8px}
+  #energy{grid-column:1;grid-row:2;height:auto;min-height:120px;margin:0}
+  #legend{grid-column:1;grid-row:3;margin:8px 0 0}
+  #set{grid-column:2;grid-row:2/4;overflow-y:auto;align-content:start;padding-right:4px;max-height:60vh}
+  #drop,#sampleNote{display:none}
+  #ka:not([hidden]){grid-template-columns:minmax(0,2.3fr) minmax(320px,1fr)}
+  #ka .stage{min-height:70vh}
+}
+@media (min-width:1100px) and (max-width:1499px){
+  .knobs{grid-template-columns:minmax(0,1fr)}
+}
+/* PC 16:9 alto almeno 880px: tutto in una schermata, senza scorrere */
+@media (min-width:1100px) and (min-height:880px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  main{flex:1;min-height:0}
+  main .wrap{height:100%}
+  #dj:not([hidden]){height:100%;grid-template-rows:minmax(0,60fr) minmax(0,40fr)}
+  .djtop,.djtop>.panel{min-height:0}
+  #set{max-height:none}
+  #viz{min-height:0}
+  #ka:not([hidden]){height:100%}
+  #ka>div:first-child{display:flex;flex-direction:column;min-height:0}
+  #ka .stage{flex:1;min-height:0}
+  #ka details{flex:none}
+  #ka details[open]{max-height:40%;overflow:auto}
+  #ka>.panel{overflow-y:auto}
+}
 
 /* Karaoke */
 .stage{position:relative;background:radial-gradient(120% 90% at 50% 0%,#5a1c3c,var(--bg) 70%);border-radius:20px;padding:22px;min-height:440px;display:grid;grid-template-rows:auto 1fr auto;gap:14px;overflow:hidden}
@@ -178,7 +237,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
     <button id="tab-dj" role="tab" aria-selected="true">DJ</button>
     <button id="tab-ka" role="tab" aria-selected="false">Karaoke</button>
   </div>
-  <button class="ver" id="verBtn"><span class="verTxt">V.1.1.0</span></button>
+  <button class="ver" id="verBtn"><span class="verTxt">V.1.2.0</span></button>
 </div></header>
 
 <main><div class="wrap">
@@ -190,46 +249,50 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
     <div class="dhead">
       <div style="display:grid;justify-items:center;gap:2px"><span class="dl">A</span><span class="onair" id="airA">in onda</span></div>
       <div><div class="dt" id="tA">Deck vuoto</div><div class="da" id="aA">Carica un brano con il tasto A della scaletta</div></div>
-      <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><g class="disc"><circle cx="100" cy="100" r="96" fill="#111"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#2a2a2a" stroke-width="3"/><path d="M36 46 A80 80 0 0 1 120 20" stroke="#fff3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#ff5a5f"/><path d="M100 62 A38 38 0 0 1 138 100 L100 100Z" fill="#ffd23f"/><circle cx="100" cy="100" r="6" fill="#1c0b16"/></g></svg>
     </div>
+    <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><g class="disc"><circle cx="100" cy="100" r="96" fill="#111"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#2a2a2a" stroke-width="3"/><path d="M36 46 A80 80 0 0 1 120 20" stroke="#fff3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#ff5a5f"/><path d="M100 62 A38 38 0 0 1 138 100 L100 100Z" fill="#ffd23f"/><circle cx="100" cy="100" r="6" fill="#1c0b16"/></g></svg>
+    <div class="dctl">
     <div class="prog" id="pA"><i id="piA"></i><b id="pcA"></b></div>
     <div class="times"><span id="cA">0:00</span><span id="rA">-0:00</span></div>
     <div class="ctrl">
       <button class="ico play" id="playA" aria-label="Play deck A"><svg class="i" viewBox="0 0 24 24" id="picoA"><path d="M7 4v16l13-8z"/></svg></button>
-      <button id="cueA" title="Torna al punto cue (tieni premuto Maiusc per fissarlo qui)">Cue</button>
+      <button id="cueA" title="Torna al punto cue">Cue</button>
       <button id="setcueA">Fissa cue</button>
       <button class="ico" id="loadA" aria-label="Carica file sul deck A"><svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3-3 1.4 1.4L12 16.8 6.6 11.4 8 10l3 3zM5 18h14v2H5z"/></svg></button>
     </div>
     <label class="knob">Tempo <output id="tvA">0.0%</output><input type="range" id="tempoA" min="-10" max="10" step="0.1" value="0"></label>
     <label class="switch"><input type="checkbox" id="klA" checked> Blocca tonalità</label>
+    </div>
     <input type="file" id="fA" accept="audio/*" hidden>
   </div>
   <div class="panel deck" id="deckB">
     <div class="dhead">
       <div style="display:grid;justify-items:center;gap:2px"><span class="dl">B</span><span class="onair" id="airB">in onda</span></div>
       <div><div class="dt" id="tB">Deck vuoto</div><div class="da" id="aB">Carica un brano con il tasto B della scaletta</div></div>
-      <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><g class="disc"><circle cx="100" cy="100" r="96" fill="#111"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#2a2a2a" stroke-width="3"/><path d="M36 46 A80 80 0 0 1 120 20" stroke="#fff3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#3fd2c7"/><path d="M100 62 A38 38 0 0 1 138 100 L100 100Z" fill="#ffd23f"/><circle cx="100" cy="100" r="6" fill="#1c0b16"/></g></svg>
     </div>
+    <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><g class="disc"><circle cx="100" cy="100" r="96" fill="#111"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#2a2a2a" stroke-width="3"/><path d="M36 46 A80 80 0 0 1 120 20" stroke="#fff3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#3fd2c7"/><path d="M100 62 A38 38 0 0 1 138 100 L100 100Z" fill="#ffd23f"/><circle cx="100" cy="100" r="6" fill="#1c0b16"/></g></svg>
+    <div class="dctl">
     <div class="prog" id="pB"><i id="piB"></i><b id="pcB"></b></div>
     <div class="times"><span id="cB">0:00</span><span id="rB">-0:00</span></div>
     <div class="ctrl">
       <button class="ico play" id="playB" aria-label="Play deck B"><svg class="i" viewBox="0 0 24 24" id="picoB"><path d="M7 4v16l13-8z"/></svg></button>
-      <button id="cueB" title="Torna al punto cue (tieni premuto Maiusc per fissarlo qui)">Cue</button>
+      <button id="cueB" title="Torna al punto cue">Cue</button>
       <button id="setcueB">Fissa cue</button>
       <button class="ico" id="loadB" aria-label="Carica file sul deck B"><svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3-3 1.4 1.4L12 16.8 6.6 11.4 8 10l3 3zM5 18h14v2H5z"/></svg></button>
     </div>
     <label class="knob">Tempo <output id="tvB">0.0%</output><input type="range" id="tempoB" min="-10" max="10" step="0.1" value="0"></label>
     <label class="switch"><input type="checkbox" id="klB" checked> Blocca tonalità</label>
+    </div>
     <input type="file" id="fB" accept="audio/*" hidden>
   </div>
   <div class="panel mixer" id="mixer">
-    <div class="row" style="justify-content:space-between"><h2>Mixer</h2><button id="mixReset">Azzera mixer</button></div>
+    <h2 class="mixT">Mixer</h2>
     <div class="strips">
       <div class="strip sA">
         <h3>Canale A</h3>
-        <label class="knob">Gain <output id="otrimA"></output><input type="range" id="trimA" data-k="trim" data-d="A" min="-12" max="12" step="0.5"></label><label class="knob">Alti <output id="ohiA"></output><input type="range" id="hiA" data-k="hi" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Medi <output id="omidA"></output><input type="range" id="midA" data-k="mid" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Bassi <output id="oloA"></output><input type="range" id="loA" data-k="lo" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Filtro <output id="ofiltA"></output><input type="range" id="filtA" data-k="filt" data-d="A" min="-1" max="1" step="0.01"></label><label class="knob">Pan <output id="opanA"></output><input type="range" id="panA" data-k="pan" data-d="A" min="-1" max="1" step="0.01"></label>
-        <div class="kill"><button data-kill="lo" data-d="A" aria-pressed="false">Bassi off</button><button data-kill="hi" data-d="A" aria-pressed="false">Alti off</button></div>
-        <div class="fadebox"><input type="range" class="vf" id="faderA" data-k="fader" data-d="A" min="0" max="1" step="0.01" aria-label="Volume canale A"><div class="vu"><i id="vuA"></i></div></div>
+        <div class="sbody"><div class="knobs"><label class="knob">Gain <output id="otrimA"></output><input type="range" id="trimA" data-k="trim" data-d="A" min="-12" max="12" step="0.5"></label><label class="knob">Alti <output id="ohiA"></output><input type="range" id="hiA" data-k="hi" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Medi <output id="omidA"></output><input type="range" id="midA" data-k="mid" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Bassi <output id="oloA"></output><input type="range" id="loA" data-k="lo" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Filtro <output id="ofiltA"></output><input type="range" id="filtA" data-k="filt" data-d="A" min="-1" max="1" step="0.01"></label><label class="knob">Pan <output id="opanA"></output><input type="range" id="panA" data-k="pan" data-d="A" min="-1" max="1" step="0.01"></label>
+        <div class="kill"><button data-kill="lo" data-d="A" aria-pressed="false">Bassi off</button><button data-kill="hi" data-d="A" aria-pressed="false">Alti off</button></div></div>
+        <div class="fadebox"><input type="range" class="vf" id="faderA" data-k="fader" data-d="A" min="0" max="1" step="0.01" aria-label="Volume canale A"><div class="vu"><i id="vuA"></i></div></div></div>
       </div>
       <div class="mst">
         <h3>Master</h3>
@@ -238,9 +301,9 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
       </div>
       <div class="strip sB">
         <h3>Canale B</h3>
-        <label class="knob">Gain <output id="otrimB"></output><input type="range" id="trimB" data-k="trim" data-d="B" min="-12" max="12" step="0.5"></label><label class="knob">Alti <output id="ohiB"></output><input type="range" id="hiB" data-k="hi" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Medi <output id="omidB"></output><input type="range" id="midB" data-k="mid" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Bassi <output id="oloB"></output><input type="range" id="loB" data-k="lo" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Filtro <output id="ofiltB"></output><input type="range" id="filtB" data-k="filt" data-d="B" min="-1" max="1" step="0.01"></label><label class="knob">Pan <output id="opanB"></output><input type="range" id="panB" data-k="pan" data-d="B" min="-1" max="1" step="0.01"></label>
-        <div class="kill"><button data-kill="lo" data-d="B" aria-pressed="false">Bassi off</button><button data-kill="hi" data-d="B" aria-pressed="false">Alti off</button></div>
-        <div class="fadebox"><input type="range" class="vf" id="faderB" data-k="fader" data-d="B" min="0" max="1" step="0.01" aria-label="Volume canale B"><div class="vu"><i id="vuB"></i></div></div>
+        <div class="sbody"><div class="knobs"><label class="knob">Gain <output id="otrimB"></output><input type="range" id="trimB" data-k="trim" data-d="B" min="-12" max="12" step="0.5"></label><label class="knob">Alti <output id="ohiB"></output><input type="range" id="hiB" data-k="hi" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Medi <output id="omidB"></output><input type="range" id="midB" data-k="mid" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Bassi <output id="oloB"></output><input type="range" id="loB" data-k="lo" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Filtro <output id="ofiltB"></output><input type="range" id="filtB" data-k="filt" data-d="B" min="-1" max="1" step="0.01"></label><label class="knob">Pan <output id="opanB"></output><input type="range" id="panB" data-k="pan" data-d="B" min="-1" max="1" step="0.01"></label>
+        <div class="kill"><button data-kill="lo" data-d="B" aria-pressed="false">Bassi off</button><button data-kill="hi" data-d="B" aria-pressed="false">Alti off</button></div></div>
+        <div class="fadebox"><input type="range" class="vf" id="faderB" data-k="fader" data-d="B" min="0" max="1" step="0.01" aria-label="Volume canale B"><div class="vu"><i id="vuB"></i></div></div></div>
       </div>
     </div>
     <div class="xfbox">
@@ -250,8 +313,9 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
         <button class="gold" id="mixBtn">Mix</button>
         <label class="knob" style="flex:1;min-width:140px">Durata mix <output id="xfV"></output><input type="range" id="xf" min="0" max="20" step="1"></label>
         <select id="curve" aria-label="Curva del crossfader"><option value="smooth">Curva morbida</option><option value="lin">Lineare</option><option value="cut">Taglio netto</option></select>
+        <button id="mixReset" title="Riporta tutti i comandi del mixer a zero">Azzera</button>
       </div>
-      <label class="switch"><input type="checkbox" id="automix"> Automix: a fine brano carica il successivo della scaletta sull'altro deck e mixa da solo</label>
+      <label class="switch" title="A fine brano carica il successivo della scaletta sull'altro deck e mixa da solo"><input type="checkbox" id="automix"> Automix dalla scaletta</label>
     </div>
     <canvas id="viz"></canvas>
     <div class="note">Doppio clic su un comando per riportarlo a zero. Tasti: spazio = play del deck in onda, M = Mix.</div>
@@ -330,7 +394,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
 </section>
 
 </div></main>
-<footer>FestaLive <span class="verTxt">V.1.1.0</span> · prodotto da <b id="gpv">GPverse</b> · i file audio restano sul tuo dispositivo</footer>
+<footer>FestaLive <span class="verTxt">V.1.2.0</span> · prodotto da <b id="gpv">GPverse</b> · i file audio restano sul tuo dispositivo</footer>
 
 <div class="modal" id="verModal" hidden>
   <div class="box" role="dialog" aria-labelledby="verT">
@@ -350,10 +414,20 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
 
 <script>
 {
-/* GPverse · FestaLive · V.1.1.0 */
+/* GPverse · FestaLive · V.1.2.0 */
 const _gp = atob('R1B2ZXJzZQ=='); // GPverse
-const VERSION = 'V.1.1.0';
+const VERSION = 'V.1.2.0';
+const ROADMAP = [
+  {t:'Karaoke automatico', d:'Carichi una canzone qualsiasi: l\'app separa la base dalla voce, suona solo la base e ricava da sola il testo sincronizzato su cui cantare.'}
+];
 const CHANGELOG = [
+  {v:'V.1.2.0', d:'20 dicembre 2026', items:[
+    'Nuova grafica per PC con schermo 16:9: deck, mixer e scaletta stanno tutti in una schermata, senza scorrere',
+    'Deck con vinile grande, mixer più compatto con i comandi su due colonne',
+    'Scaletta a tutta larghezza con la curva dell\'energia a fianco',
+    'Karaoke a schermo pieno: il palco con il testo occupa quasi tutto lo schermo',
+    'Roadmap visibile nella finestra Novità'
+  ]},
   {v:'V.1.1.0', d:'20 dicembre 2026', items:[
     'Doppio disco: deck A e deck B indipendenti, ognuno con play, cue, tempo ±10% e blocco della tonalità',
     'Ogni brano della scaletta si carica sul deck A o B con un tasto',
@@ -581,7 +655,7 @@ function loop(){
   }
   $('vuML').style.height = (rms(mAnL) * 100) + '%'; $('vuMR').style.height = (rms(mAnR) * 100) + '%';
   const c = $('viz'), g = c.getContext('2d');
-  const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 48 * devicePixelRatio;
+  const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = (c.clientHeight || 48) * devicePixelRatio;
   g.clearRect(0,0,W,H);
   if(mAn){
     const a = new Uint8Array(mAn.frequencyBinCount); mAn.getByteFrequencyData(a);
@@ -751,7 +825,7 @@ function start(saved){
   S.mix.A = Object.assign(MIXDEF(), S.mix.A); S.mix.B = Object.assign(MIXDEF(), S.mix.B);
   $('start').value = S.start;
   $('lyrics').value = S.lyrics; $('vocalCut').checked = S.vocalCut;
-  $('changelog').innerHTML = CHANGELOG.map(c=>`<h3>${c.v} <span class="mute" style="font-family:Inter;font-weight:400;font-size:14px">${c.d}</span></h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('') + `<p class="note">FestaLive è prodotta da ${_gp}.</p>`;
+  $('changelog').innerHTML = '<h3>In arrivo</h3><ul>' + ROADMAP.map(x=>`<li><b>${esc(x.t)}</b>: ${esc(x.d)}</li>`).join('') + '</ul>' + CHANGELOG.map(c=>`<h3>${c.v} <span class="mute" style="font-family:Inter;font-weight:400;font-size:14px">${c.d}</span></h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('') + `<p class="note">FestaLive è prodotta da ${_gp}.</p>`;
   document.querySelectorAll('.verTxt').forEach(e => e.textContent = VERSION);
   setTab(S.tab); renderMix(); applyMix('A'); applyMix('B'); applyXf(); renderDecks(); parseLyrics(); renderQueue(); renderBoard();
   window.claude?.hot?.snapshot?.(() => S);

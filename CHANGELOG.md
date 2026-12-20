@@ -1,5 +1,12 @@
 # Changelog FestaLive · GPverse
 
+## V.1.2.0 · 20 dicembre 2026
+- Nuova grafica per PC con schermo 16:9: deck, mixer e scaletta stanno tutti in una schermata, senza scorrere
+- Deck con vinile grande, mixer più compatto con i comandi su due colonne e il visualizzatore nello spazio libero
+- Scaletta a tutta larghezza con la curva dell'energia a fianco
+- Karaoke a schermo pieno: il palco con il testo occupa quasi tutto lo schermo
+- Roadmap visibile nella finestra Novità (prossimo passo: karaoke automatico)
+
 ## V.1.1.0 · 20 dicembre 2026
 - Doppio disco: deck A e deck B indipendenti, ognuno con play, cue, tempo ±10% e blocco della tonalità
 - Ogni brano della scaletta si carica sul deck A o B con un tasto
