@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<!--
+  FestaLive — l'app per animare le feste
+  Prodotto da GPverse · V.1.1.0
+  (c) GPverse. Tutti i diritti riservati.
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FestaLive</title>
+<meta name="claude:search" content="FestaLive è un'app per animare le feste con due modalità: DJ, con doppio disco, mixer digitale (equalizzatore, filtro, fader, VU meter, crossfader) e scaletta della serata con fasi, curva dell'energia e orari, e Karaoke, per far cantare gli ospiti con testi sincronizzati, coda dei cantanti, rimozione della voce e classifica dei voti. Look da serata in discoteca con due vinili che girano, toni vino scuro, corallo e oro. Simile a una console DJ a due piatti e a una macchina karaoke da salotto.">
+<meta name="author" content="GPverse">
+<meta name="generator" content="GPverse FestaLive V.1.1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c0b16'/%3E%3Ccircle cx='28' cy='34' r='20' fill='%23ffd23f'/%3E%3Cpath d='M12 30h32M10 38h36M16 22h24M16 46h24M28 14v40M19 16q-6 18 0 36M37 16q6 18 0 36' stroke='%231c0b16' stroke-width='2' fill='none'/%3E%3Crect x='42' y='8' width='12' height='22' rx='6' fill='%23ff5a5f'/%3E%3Cpath d='M48 30v10' stroke='%23ff5a5f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c0b16;--bg2:#2a1222;--bg3:#3a1a30;--ink:#fbeff4;--mute:#c9a9b8;--line:#4d2840;--acc:#ff5a5f;--gold:#ffd23f;--teal:#3fd2c7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--bg3);font-weight:600}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--acc);color:#1c0b16}
+button.gold{background:var(--gold);color:#1c0b16}
+button.ico{width:44px;padding:0;display:inline-grid;place-items:center}
+button.sm{min-height:36px;width:36px;padding:0;display:inline-grid;place-items:center;background:transparent;color:var(--mute)}
+button.sm:hover{background:var(--bg3);color:var(--ink)}
+svg.i{width:20px;height:20px;fill:currentColor}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px}
+textarea{width:100%;min-height:180px;font:15px/1.5 ui-monospace,Menlo,monospace}
+label{color:var(--mute);font-size:14px;display:grid;gap:4px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--bg2);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:42px;height:42px}
+.brand h1{font-size:24px}
+.brand small{display:block;color:var(--mute);font-size:13px;font-family:Inter,sans-serif;font-weight:400}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:14px}
+.tabs button{background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--acc);color:#1c0b16}
+.ver{background:transparent;color:var(--mute);font-size:14px;border:1px solid var(--line)}
+main .wrap{padding-block:20px 40px}
+.panel{background:var(--bg2);border-radius:20px;padding:18px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}
+.note{color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+
+/* DJ: due deck + mixer */
+.djtop{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"a m b";margin-bottom:18px}
+@media(max-width:1000px){.djtop{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "m m"}}
+@media(max-width:600px){.djtop{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "m"}}
+#deckA{grid-area:a}#deckB{grid-area:b}#mixer{grid-area:m}
+.deck{display:grid;gap:10px;align-content:start;align-self:start;border-top:5px solid var(--dc)}
+#deckA{--dc:var(--acc)}#deckB{--dc:var(--teal)}
+.deck.air{box-shadow:0 0 0 2px var(--dc) inset}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center}
+.dl{font-family:Unbounded,sans-serif;font-weight:800;font-size:26px;color:var(--dc)}
+.dt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.da{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onair{font-size:12px;font-weight:600;color:#1c0b16;background:var(--dc);border-radius:6px;padding:0 5px;white-space:nowrap}
+.vinyl{width:84px;aspect-ratio:1;filter:drop-shadow(0 8px 10px #0008)}
+.vinyl .disc{transform-origin:50% 50%}
+.on .vinyl .disc{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.on .vinyl .disc{animation:none}}
+.prog{width:100%;height:10px;background:var(--bg);border-radius:6px;overflow:hidden;cursor:pointer;position:relative}
+.prog i{display:block;height:100%;width:0;background:var(--dc,var(--acc))}
+.prog b{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);left:0}
+.times{display:flex;justify-content:space-between;width:100%;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrl .play{width:56px;height:56px;border-radius:50%;background:var(--dc);color:#1c0b16}
+.ctrl .play svg{width:26px;height:26px}
+input[type=range]{min-height:auto;padding:0;accent-color:var(--dc,var(--acc));width:100%}
+.mixer{display:grid;gap:12px}
+.mixer h2{font-size:20px}
+.strips{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
+.strip{display:grid;gap:6px;background:var(--bg);border-radius:14px;padding:10px;border-top:4px solid var(--dc)}
+.strip.sA{--dc:var(--acc)}.strip.sB{--dc:var(--teal)}
+.strip h3{margin:0;font-size:15px;color:var(--dc)}
+.knob{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;color:var(--mute);gap:0 6px;align-items:center}
+.knob input{grid-column:1/-1}
+.knob output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.fadebox{display:flex;gap:8px;justify-content:center;align-items:stretch;height:150px;margin-top:4px}
+input.vf{writing-mode:vertical-lr;direction:rtl;width:36px;height:150px}
+.vu{width:12px;background:#0006;border-radius:4px;display:flex;flex-direction:column-reverse;overflow:hidden}
+.vu i{display:block;width:100%;height:0;background:linear-gradient(0deg,#3fd2c7 0 60%,#ffd23f 60% 85%,#ff5a5f 85%)}
+.mst{display:grid;gap:6px;justify-items:center;background:var(--bg);border-radius:14px;padding:10px;border-top:4px solid var(--gold);align-content:start}
+.mst h3{margin:0;font-size:15px;color:var(--gold)}
+.kill{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.kill button{min-height:32px;padding:0 4px;font-size:12px;white-space:nowrap;background:var(--bg3)}
+.kill button[aria-pressed=true]{background:var(--acc);color:#1c0b16}
+.xfbox{background:var(--bg);border-radius:14px;padding:12px;display:grid;gap:8px}
+.xfbox .lab{display:flex;justify-content:space-between;font-family:Unbounded,sans-serif;font-weight:800}
+.xfbox .lab span:first-child{color:var(--acc)}.xfbox .lab span:last-child{color:var(--teal)}
+#xfader{accent-color:var(--gold);height:30px}
+canvas#viz{width:100%;height:48px;display:block}
+.switch{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.switch input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+
+/* setlist */
+.sethead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.sethead h2{font-size:24px}
+.energy{display:flex;align-items:flex-end;gap:3px;height:70px;padding:6px;background:var(--bg);border-radius:12px;margin-bottom:6px}
+.energy span{flex:1;border-radius:4px 4px 0 0;min-height:6px;opacity:.85}
+.energy span.cur{opacity:1;outline:2px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+ol.set{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol.set li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 8px 8px 12px;border-left:5px solid var(--c,var(--line))}
+ol.set li.cur{background:var(--bg3)}
+ol.set li .t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+ol.set li .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.set li .a{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.set li .tools{display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+ol.set li select{min-height:36px;padding:2px 6px;font-size:14px}
+button.ld{min-height:36px;width:36px;padding:0;font-family:Unbounded,sans-serif;font-size:14px;background:transparent;border:2px solid var(--dc);color:var(--dc)}
+button.ld.A{--dc:var(--acc)}button.ld.B{--dc:var(--teal)}
+button.ld.on{background:var(--dc);color:#1c0b16}
+.nofile{font-size:12px;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 5px;margin-left:6px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);margin-top:10px}
+.drop.over{border-color:var(--acc);color:var(--ink)}
+@media(max-width:560px){ol.set li{grid-template-columns:44px minmax(0,1fr)}ol.set li .tools{grid-column:1/-1;justify-content:flex-start}}
+
+/* Karaoke */
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 0%,#5a1c3c,var(--bg) 70%);border-radius:20px;padding:22px;min-height:440px;display:grid;grid-template-rows:auto 1fr auto;gap:14px;overflow:hidden}
+.stage:fullscreen{border-radius:0;padding:5vw}
+.spot{position:absolute;inset:-40% 20% auto;height:80%;background:radial-gradient(closest-side,#ffd23f33,transparent);pointer-events:none}
+.singer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;position:relative}
+.singer h2{font-size:clamp(22px,3.4vw,40px)}
+.lyr{display:grid;align-content:center;gap:10px;text-align:center;position:relative}
+.lyr p{margin:0;color:var(--mute);font-size:clamp(17px,2.2vw,24px)}
+.lyr p.now{color:var(--gold);font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(26px,4.6vw,56px);line-height:1.15}
+.stage:fullscreen .lyr p.now{font-size:6vw}
+.stage:fullscreen .lyr p{font-size:3vw}
+.kbar{display:grid;gap:8px;position:relative}
+.switch{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.switch input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.queue{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.queue li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 8px 8px 12px}
+.queue li.cur{background:var(--bg3);outline:2px solid var(--gold)}
+.queue .pos{font-family:Unbounded,sans-serif;color:var(--acc)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;margin:12px 0}
+@media(max-width:560px){.add{grid-template-columns:minmax(0,1fr)}}
+.vote{background:var(--bg);border-radius:14px;padding:14px;margin-top:14px}
+.vote .row button{min-width:44px;padding:0}
+.board{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:28px minmax(0,1fr) 54px;gap:10px;align-items:center}
+.board .bar{height:8px;border-radius:4px;background:var(--gold);margin-top:3px}
+.board .pts{font-family:Unbounded,sans-serif;text-align:right;color:var(--gold)}
+h3{font-size:17px;margin:18px 0 10px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--mute);min-height:36px;display:flex;align-items:center}
+
+/* dialogs */
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:20}
+.modal .box{background:var(--bg2);border-radius:20px;padding:22px;max-width:620px;width:100%;max-height:85vh;overflow:auto}
+.modal h2{font-size:22px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#1c0b16;padding:10px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:90vw}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2a1222"/><circle cx="28" cy="34" r="20" fill="#ffd23f"/><path d="M12 30h32M10 38h36M16 22h24M16 46h24M28 14v40M19 16q-6 18 0 36M37 16q6 18 0 36" stroke="#1c0b16" stroke-width="2" fill="none"/><rect x="42" y="8" width="12" height="22" rx="6" fill="#ff5a5f"/><path d="M48 30v10" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round"/></svg>
+    <h1>FestaLive<small>una app GPverse</small></h1>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="tab-dj" role="tab" aria-selected="true">DJ</button>
+    <button id="tab-ka" role="tab" aria-selected="false">Karaoke</button>
+  </div>
+  <button class="ver" id="verBtn"><span class="verTxt">V.1.1.0</span></button>
+</div></header>
+
+<main><div class="wrap">
+
+<!-- ============ DJ ============ -->
+<section id="dj">
+<div class="djtop">
+  <div class="panel deck" id="deckA">
+    <div class="dhead">
+      <div style="display:grid;justify-items:center;gap:2px"><span class="dl">A</span><span class="onair" id="airA">in onda</span></div>
+      <div><div class="dt" id="tA">Deck vuoto</div><div class="da" id="aA">Carica un brano con il tasto A della scaletta</div></div>
+      <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><g class="disc"><circle cx="100" cy="100" r="96" fill="#111"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#2a2a2a" stroke-width="3"/><path d="M36 46 A80 80 0 0 1 120 20" stroke="#fff3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#ff5a5f"/><path d="M100 62 A38 38 0 0 1 138 100 L100 100Z" fill="#ffd23f"/><circle cx="100" cy="100" r="6" fill="#1c0b16"/></g></svg>
+    </div>
+    <div class="prog" id="pA"><i id="piA"></i><b id="pcA"></b></div>
+    <div class="times"><span id="cA">0:00</span><span id="rA">-0:00</span></div>
+    <div class="ctrl">
+      <button class="ico play" id="playA" aria-label="Play deck A"><svg class="i" viewBox="0 0 24 24" id="picoA"><path d="M7 4v16l13-8z"/></svg></button>
+      <button id="cueA" title="Torna al punto cue (tieni premuto Maiusc per fissarlo qui)">Cue</button>
+      <button id="setcueA">Fissa cue</button>
+      <button class="ico" id="loadA" aria-label="Carica file sul deck A"><svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3-3 1.4 1.4L12 16.8 6.6 11.4 8 10l3 3zM5 18h14v2H5z"/></svg></button>
+    </div>
+    <label class="knob">Tempo <output id="tvA">0.0%</output><input type="range" id="tempoA" min="-10" max="10" step="0.1" value="0"></label>
+    <label class="switch"><input type="checkbox" id="klA" checked> Blocca tonalità</label>
+    <input type="file" id="fA" accept="audio/*" hidden>
+  </div>
+  <div class="panel deck" id="deckB">
+    <div class="dhead">
+      <div style="display:grid;justify-items:center;gap:2px"><span class="dl">B</span><span class="onair" id="airB">in onda</span></div>
+      <div><div class="dt" id="tB">Deck vuoto</div><div class="da" id="aB">Carica un brano con il tasto B della scaletta</div></div>
+      <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><g class="disc"><circle cx="100" cy="100" r="96" fill="#111"/><circle cx="100" cy="100" r="80" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="#2a2a2a" stroke-width="3"/><path d="M36 46 A80 80 0 0 1 120 20" stroke="#fff3" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#3fd2c7"/><path d="M100 62 A38 38 0 0 1 138 100 L100 100Z" fill="#ffd23f"/><circle cx="100" cy="100" r="6" fill="#1c0b16"/></g></svg>
+    </div>
+    <div class="prog" id="pB"><i id="piB"></i><b id="pcB"></b></div>
+    <div class="times"><span id="cB">0:00</span><span id="rB">-0:00</span></div>
+    <div class="ctrl">
+      <button class="ico play" id="playB" aria-label="Play deck B"><svg class="i" viewBox="0 0 24 24" id="picoB"><path d="M7 4v16l13-8z"/></svg></button>
+      <button id="cueB" title="Torna al punto cue (tieni premuto Maiusc per fissarlo qui)">Cue</button>
+      <button id="setcueB">Fissa cue</button>
+      <button class="ico" id="loadB" aria-label="Carica file sul deck B"><svg class="i" viewBox="0 0 24 24"><path d="M11 4h2v9l3-3 1.4 1.4L12 16.8 6.6 11.4 8 10l3 3zM5 18h14v2H5z"/></svg></button>
+    </div>
+    <label class="knob">Tempo <output id="tvB">0.0%</output><input type="range" id="tempoB" min="-10" max="10" step="0.1" value="0"></label>
+    <label class="switch"><input type="checkbox" id="klB" checked> Blocca tonalità</label>
+    <input type="file" id="fB" accept="audio/*" hidden>
+  </div>
+  <div class="panel mixer" id="mixer">
+    <div class="row" style="justify-content:space-between"><h2>Mixer</h2><button id="mixReset">Azzera mixer</button></div>
+    <div class="strips">
+      <div class="strip sA">
+        <h3>Canale A</h3>
+        <label class="knob">Gain <output id="otrimA"></output><input type="range" id="trimA" data-k="trim" data-d="A" min="-12" max="12" step="0.5"></label><label class="knob">Alti <output id="ohiA"></output><input type="range" id="hiA" data-k="hi" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Medi <output id="omidA"></output><input type="range" id="midA" data-k="mid" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Bassi <output id="oloA"></output><input type="range" id="loA" data-k="lo" data-d="A" min="-26" max="6" step="0.5"></label><label class="knob">Filtro <output id="ofiltA"></output><input type="range" id="filtA" data-k="filt" data-d="A" min="-1" max="1" step="0.01"></label><label class="knob">Pan <output id="opanA"></output><input type="range" id="panA" data-k="pan" data-d="A" min="-1" max="1" step="0.01"></label>
+        <div class="kill"><button data-kill="lo" data-d="A" aria-pressed="false">Bassi off</button><button data-kill="hi" data-d="A" aria-pressed="false">Alti off</button></div>
+        <div class="fadebox"><input type="range" class="vf" id="faderA" data-k="fader" data-d="A" min="0" max="1" step="0.01" aria-label="Volume canale A"><div class="vu"><i id="vuA"></i></div></div>
+      </div>
+      <div class="mst">
+        <h3>Master</h3>
+        <div class="fadebox"><div class="vu"><i id="vuML"></i></div><input type="range" class="vf" id="master" min="0" max="1.2" step="0.01" aria-label="Volume master"><div class="vu"><i id="vuMR"></i></div></div>
+        <output id="omaster" style="font-size:13px"></output>
+      </div>
+      <div class="strip sB">
+        <h3>Canale B</h3>
+        <label class="knob">Gain <output id="otrimB"></output><input type="range" id="trimB" data-k="trim" data-d="B" min="-12" max="12" step="0.5"></label><label class="knob">Alti <output id="ohiB"></output><input type="range" id="hiB" data-k="hi" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Medi <output id="omidB"></output><input type="range" id="midB" data-k="mid" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Bassi <output id="oloB"></output><input type="range" id="loB" data-k="lo" data-d="B" min="-26" max="6" step="0.5"></label><label class="knob">Filtro <output id="ofiltB"></output><input type="range" id="filtB" data-k="filt" data-d="B" min="-1" max="1" step="0.01"></label><label class="knob">Pan <output id="opanB"></output><input type="range" id="panB" data-k="pan" data-d="B" min="-1" max="1" step="0.01"></label>
+        <div class="kill"><button data-kill="lo" data-d="B" aria-pressed="false">Bassi off</button><button data-kill="hi" data-d="B" aria-pressed="false">Alti off</button></div>
+        <div class="fadebox"><input type="range" class="vf" id="faderB" data-k="fader" data-d="B" min="0" max="1" step="0.01" aria-label="Volume canale B"><div class="vu"><i id="vuB"></i></div></div>
+      </div>
+    </div>
+    <div class="xfbox">
+      <div class="lab"><span>A</span><span class="mute" style="font-family:Inter;font-weight:400;font-size:14px">Crossfader</span><span>B</span></div>
+      <input type="range" id="xfader" min="0" max="1" step="0.005" aria-label="Crossfader">
+      <div class="row">
+        <button class="gold" id="mixBtn">Mix</button>
+        <label class="knob" style="flex:1;min-width:140px">Durata mix <output id="xfV"></output><input type="range" id="xf" min="0" max="20" step="1"></label>
+        <select id="curve" aria-label="Curva del crossfader"><option value="smooth">Curva morbida</option><option value="lin">Lineare</option><option value="cut">Taglio netto</option></select>
+      </div>
+      <label class="switch"><input type="checkbox" id="automix"> Automix: a fine brano carica il successivo della scaletta sull'altro deck e mixa da solo</label>
+    </div>
+    <canvas id="viz"></canvas>
+    <div class="note">Doppio clic su un comando per riportarlo a zero. Tasti: spazio = play del deck in onda, M = Mix.</div>
+  </div>
+</div>
+
+  <div class="panel">
+    <div class="sethead">
+      <div><h2>Scaletta della serata</h2><div class="mute" id="setSum"></div></div>
+      <div class="row">
+        <label style="min-width:120px">Inizio serata <input type="time" id="start"></label>
+        <button class="pri" id="addFilesBtn">Aggiungi brani</button>
+        <button id="addTitleBtn">Solo titolo</button>
+        <button id="copySetBtn">Copia scaletta</button>
+      </div>
+    </div>
+    <div class="energy" id="energy" aria-label="Curva dell'energia della serata"></div>
+    <div class="legend" id="legend"></div>
+    <ol class="set" id="set"></ol>
+    <div class="drop" id="drop">Trascina qui i file audio (mp3, wav, ogg…). Un brano già in scaletta con lo stesso nome file si ricollega da solo.</div>
+    <p class="note" id="sampleNote">I brani di esempio servono solo a mostrare la scaletta: aggiungi i tuoi file o cancellali.</p>
+    <input type="file" id="files" accept="audio/*" multiple hidden>
+  </div>
+</section>
+
+<!-- ============ KARAOKE ============ -->
+<section id="ka" class="grid" hidden>
+  <div>
+    <div class="stage" id="stage">
+      <div class="spot"></div>
+      <div class="singer">
+        <div><div class="mute">Al microfono</div><h2 id="kSinger">Nessuno</h2><div class="mute" id="kSong"></div></div>
+        <div class="row">
+          <button class="ico" id="fsBtn" aria-label="Schermo intero"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+        </div>
+      </div>
+      <div class="lyr" id="lyr"></div>
+      <div class="kbar">
+        <div class="prog" id="kProg"><i id="kProgI"></i></div>
+        <div class="times"><span id="kCur">0:00</span><span id="kDur">0:00</span></div>
+        <div class="row">
+          <button class="ico pri" id="kPlay" aria-label="Play base"><svg class="i" viewBox="0 0 24 24" id="kPlayIco"><path d="M7 4v16l13-8z"/></svg></button>
+          <button id="kLoad">Carica base</button>
+          <button id="kNextLine">Riga successiva</button>
+          <label class="switch"><input type="checkbox" id="vocalCut"> Togli la voce</label>
+        </div>
+        <div class="note" id="kNote">Testo con orari [mm:ss] = scorre da solo. Testo semplice = barra spaziatrice o “Riga successiva”.</div>
+      </div>
+    </div>
+    <input type="file" id="kFile" accept="audio/*" hidden>
+    <details class="panel" style="margin-top:14px">
+      <summary>Testo della canzone</summary>
+      <label for="lyrics">Incolla il testo, semplice o in formato LRC con gli orari</label>
+      <textarea id="lyrics" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button id="lyrReset">Ricomincia dall'inizio</button></div>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h2 style="font-size:24px">Chi canta stasera</h2>
+    <form class="add" id="addSinger">
+      <input id="sName" placeholder="Nome" aria-label="Nome del cantante" autocomplete="off">
+      <input id="sSong" placeholder="Canzone" aria-label="Canzone" autocomplete="off">
+      <button class="pri">In coda</button>
+    </form>
+    <ol class="queue" id="queue"></ol>
+    <div class="vote" id="vote" hidden>
+      <div><b id="voteWho"></b> <span class="mute">ha finito: voto della giuria</span></div>
+      <div class="row" id="voteBtns" style="margin-top:8px"></div>
+    </div>
+    <h3>Classifica</h3>
+    <ol class="board" id="board"></ol>
+    <div class="row" style="margin-top:12px"><button id="resetBoard">Azzera classifica</button></div>
+    <p class="note">I nomi in coda sono di esempio: cancellali e aggiungi i tuoi ospiti.</p>
+  </div>
+</section>
+
+</div></main>
+<footer>FestaLive <span class="verTxt">V.1.1.0</span> · prodotto da <b id="gpv">GPverse</b> · i file audio restano sul tuo dispositivo</footer>
+
+<div class="modal" id="verModal" hidden>
+  <div class="box" role="dialog" aria-labelledby="verT">
+    <h2 id="verT">Novità di FestaLive</h2>
+    <div id="changelog"></div>
+    <div class="row" style="margin-top:14px"><button class="pri" id="verClose">Chiudi</button></div>
+  </div>
+</div>
+<div class="modal" id="txtModal" hidden>
+  <div class="box">
+    <h2 id="txtT">Aggiungi brano</h2>
+    <div id="txtBody"></div>
+    <div class="row" style="margin-top:14px"><button class="pri" id="txtOk">OK</button><button id="txtNo">Annulla</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* GPverse · FestaLive · V.1.1.0 */
+const _gp = atob('R1B2ZXJzZQ=='); // GPverse
+const VERSION = 'V.1.1.0';
+const CHANGELOG = [
+  {v:'V.1.1.0', d:'20 dicembre 2026', items:[
+    'Doppio disco: deck A e deck B indipendenti, ognuno con play, cue, tempo ±10% e blocco della tonalità',
+    'Ogni brano della scaletta si carica sul deck A o B con un tasto',
+    'Mixer digitale: per canale gain, equalizzatore a 3 bande (alti, medi, bassi) con tasti per spegnere bassi e alti, filtro passa-basso/passa-alto, pan e fader con VU meter',
+    'Master con VU meter stereo e crossfader con tre curve (morbida, lineare, taglio netto)',
+    'Pulsante Mix (tasto M) per passare all\'altro deck senza stacco nella durata scelta',
+    'Automix: a fine brano carica il successivo sull\'altro deck e mixa da solo',
+    'Doppio clic su un comando del mixer per riportarlo a zero'
+  ]},
+  {v:'V.1.0.0', d:'19 dicembre 2026', items:[
+    'Prima versione di FestaLive by GPverse',
+    'Modalità DJ: scaletta con fasi della serata, curva dell\'energia, orari calcolati dall\'inizio serata',
+    'Riproduzione con dissolvenza incrociata regolabile tra un brano e l\'altro e visualizzatore',
+    'Brani "solo titolo" per preparare la scaletta prima di avere i file',
+    'Modalità Karaoke: testi sincronizzati (formato LRC) o a scorrimento manuale, schermo intero',
+    'Funzione "Togli la voce" per trasformare una canzone normale in base',
+    'Coda dei cantanti, voti della giuria e classifica della serata'
+  ]}
+];
+document.getElementById('gpv').textContent = _gp;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const KEY = 'gpverse.festalive.v1';
+
+const PHASES = [
+  {id:'ape', n:'Aperitivo', c:'#3fd2c7'},
+  {id:'cena', n:'Cena', c:'#8fb3ff'},
+  {id:'pista', n:'Pista', c:'#ff5a5f'},
+  {id:'lenti', n:'Lenti', c:'#c58bff'},
+  {id:'fin', n:'Gran finale', c:'#ffd23f'}
+];
+const ph = id => PHASES.find(p => p.id === id) || PHASES[2];
+
+const SAMPLE_LRC = `[00:00.00]♪ intro ♪
+[00:06.00]Accendi le luci, la festa comincia
+[00:10.00]Tutti in cerchio, nessuno si arrende
+[00:14.00]Prendi il microfono, canta più forte
+[00:18.00]Questa è la notte che non si spegne
+[00:22.00]Oh oh, la notte che non si spegne
+[00:26.00]Battete le mani, uno, due, tre
+[00:30.00]Il ritornello lo sanno tutti
+[00:34.00]Ancora una volta, forza, con me
+[00:38.00]♪ fine ♪`;
+
+function defaults(){
+  return {
+    tab:'dj', start:'21:00', xfade:8,
+    sample:true,
+    tracks:[
+      {id:uid(), title:'Brano di benvenuto', artist:'Esempio', dur:215, energy:2, phase:'ape', file:null},
+      {id:uid(), title:'Lounge in terrazza', artist:'Esempio', dur:242, energy:2, phase:'ape', file:null},
+      {id:uid(), title:'Sottofondo per la cena', artist:'Esempio', dur:260, energy:1, phase:'cena', file:null},
+      {id:uid(), title:'Si apre la pista', artist:'Esempio', dur:198, energy:3, phase:'pista', file:null},
+      {id:uid(), title:'Tormentone estivo', artist:'Esempio', dur:204, energy:4, phase:'pista', file:null},
+      {id:uid(), title:'Hit anni 90', artist:'Esempio', dur:226, energy:5, phase:'pista', file:null},
+      {id:uid(), title:'Lento per le coppie', artist:'Esempio', dur:250, energy:2, phase:'lenti', file:null},
+      {id:uid(), title:'Tutti a cantare', artist:'Esempio', dur:232, energy:5, phase:'fin', file:null}
+    ],
+    queue:[
+      {id:uid(), name:'Giulia', song:'Canzone di prova'},
+      {id:uid(), name:'Marco', song:'Il suo cavallo di battaglia'},
+      {id:uid(), name:'Zia Anna', song:'Un classico di Sanremo'}
+    ],
+    kCur:null, scores:[], lyrics:SAMPLE_LRC, kTitle:'', vocalCut:false
+  };
+}
+
+let S;
+function load(saved){
+  S = defaults();
+  try{ const raw = saved && saved.tracks ? saved : JSON.parse(localStorage.getItem(KEY) || 'null'); if(raw) S = Object.assign(S, raw); }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const urls = {};   // track id -> blob url (solo in questa sessione)
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, 2600); }
+
+/* ---------- Audio: due deck + mixer ---------- */
+const MIXDEF = () => ({trim:0, hi:0, mid:0, lo:0, filt:0, pan:0, fader:0.85, tempo:0, kl:true, killLo:false, killHi:false});
+let ctx, master, mAn, mAnL, mAnR;
+const DK = {A:{n:'A', el:new Audio(), id:null, cue:0}, B:{n:'B', el:new Audio(), id:null, cue:0}};
+const kEl = new Audio();
+let kNodes = null, xfAnim = null, autoArmed = {A:false, B:false};
+
+function audio(){
+  if(ctx) return ctx;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain();
+  mAn = ctx.createAnalyser(); mAn.fftSize = 128;
+  const sp = ctx.createChannelSplitter(2); mAnL = ctx.createAnalyser(); mAnR = ctx.createAnalyser(); mAnL.fftSize = mAnR.fftSize = 512;
+  master.connect(mAn); mAn.connect(ctx.destination); master.connect(sp); sp.connect(mAnL, 0); sp.connect(mAnR, 1);
+  Object.values(DK).forEach(d => {
+    const N = d.nodes = {};
+    N.src = ctx.createMediaElementSource(d.el);
+    N.trim = ctx.createGain();
+    N.lo = ctx.createBiquadFilter(); N.lo.type = 'lowshelf'; N.lo.frequency.value = 250;
+    N.mid = ctx.createBiquadFilter(); N.mid.type = 'peaking'; N.mid.frequency.value = 1000; N.mid.Q.value = 0.8;
+    N.hi = ctx.createBiquadFilter(); N.hi.type = 'highshelf'; N.hi.frequency.value = 4000;
+    N.filt = ctx.createBiquadFilter(); N.filt.Q.value = 0.9;
+    N.pan = ctx.createStereoPanner();
+    N.fader = ctx.createGain();
+    N.an = ctx.createAnalyser(); N.an.fftSize = 512;
+    N.xf = ctx.createGain();
+    N.src.connect(N.trim); N.trim.connect(N.lo); N.lo.connect(N.mid); N.mid.connect(N.hi); N.hi.connect(N.filt);
+    N.filt.connect(N.pan); N.pan.connect(N.fader); N.fader.connect(N.an); N.fader.connect(N.xf); N.xf.connect(master);
+    applyMix(d.n);
+  });
+  // karaoke: diretto oppure L-R (toglie la voce al centro)
+  const ks = ctx.createMediaElementSource(kEl);
+  const direct = ctx.createGain(), cut = ctx.createGain(), split = ctx.createChannelSplitter(2), inv = ctx.createGain();
+  inv.gain.value = -1;
+  ks.connect(direct); direct.connect(master);
+  ks.connect(split); split.connect(cut, 0); split.connect(inv, 1); inv.connect(cut); cut.connect(master);
+  kNodes = {direct, cut};
+  applyCut(); applyMaster(); applyXf();
+  return ctx;
+}
+function applyCut(){ if(!kNodes) return; kNodes.direct.gain.value = S.vocalCut ? 0 : 1; kNodes.cut.gain.value = S.vocalCut ? 1 : 0; }
+const db = v => Math.pow(10, v/20);
+const set = (p, v) => p.setTargetAtTime(v, ctx.currentTime, 0.015);
+function filtLabel(v){ return Math.abs(v) < 0.02 ? 'aperto' : v < 0 ? 'passa-basso ' + Math.round(filtFreq(v)) + ' Hz' : 'passa-alto ' + Math.round(filtFreq(v)) + ' Hz'; }
+function filtFreq(v){ return v < 0 ? 20000 * Math.pow(0.006, -v) : 20 * Math.pow(250, v); }
+function applyMix(n){
+  const m = S.mix[n], d = DK[n];
+  d.el.playbackRate = 1 + m.tempo/100;
+  d.el.preservesPitch = d.el.webkitPreservesPitch = m.kl;
+  if(!ctx || !d.nodes) return;
+  const N = d.nodes;
+  set(N.trim.gain, db(m.trim));
+  set(N.lo.gain, m.killLo ? -40 : m.lo); set(N.mid.gain, m.mid); set(N.hi.gain, m.killHi ? -40 : m.hi);
+  if(Math.abs(m.filt) < 0.02){ N.filt.type = 'allpass'; }
+  else { N.filt.type = m.filt < 0 ? 'lowpass' : 'highpass'; set(N.filt.frequency, filtFreq(m.filt)); }
+  set(N.pan.pan, m.pan); set(N.fader.gain, m.fader);
+}
+function xfGains(x, c){
+  if(c === 'lin') return [1-x, x];
+  if(c === 'cut') return [Math.min(1,(1-x)*10), Math.min(1,x*10)];
+  return [Math.cos(x*Math.PI/2), Math.sin(x*Math.PI/2)];
+}
+function applyXf(){
+  const [a,b] = xfGains(S.mix.xf, S.mix.curve);
+  if(ctx){ set(DK.A.nodes.xf.gain, a); set(DK.B.nodes.xf.gain, b); }
+  $('deckA').classList.toggle('air', S.mix.xf < 0.5); $('deckB').classList.toggle('air', S.mix.xf >= 0.5); $('airA').style.visibility = S.mix.xf < 0.5 ? 'visible' : 'hidden'; $('airB').style.visibility = S.mix.xf >= 0.5 ? 'visible' : 'hidden';
+}
+function applyMaster(){ if(ctx) set(master.gain, S.mix.master); }
+const onAir = () => S.mix.xf < 0.5 ? 'A' : 'B';
+const other = n => n === 'A' ? 'B' : 'A';
+
+function playable(i){ const t=S.tracks[i]; return t && urls[t.id]; }
+function nextPlayable(from, dir=1){ for(let i=from+dir; i>=0 && i<S.tracks.length; i+=dir) if(playable(i)) return i; return -1; }
+const idxOf = id => S.tracks.findIndex(t => t.id === id);
+
+function loadDeck(n, i, autoplay){
+  if(i < 0 || !playable(i)) { toast('Questo brano non ha un file: aggiungi il file audio'); return false; }
+  audio(); ctx.resume();
+  const d = DK[n], t = S.tracks[i];
+  if(!d.el.paused && n === onAir() && S.mix.fader > 0) toast(`Attenzione: il deck ${n} era in onda`);
+  d.el.src = urls[t.id]; d.id = t.id; d.cue = 0; autoArmed[n] = false;
+  applyMix(n);
+  if(autoplay) d.el.play().catch(()=>toast('Premi play sul deck ' + n));
+  renderSet(); renderDecks();
+  return true;
+}
+function toggleDeck(n){
+  audio(); ctx.resume(); kEl.pause();
+  const d = DK[n];
+  if(!d.id){
+    const ref = DK[other(n)].id ? idxOf(DK[other(n)].id) : -1;
+    if(!loadDeck(n, nextPlayable(ref), true)) return;
+    return;
+  }
+  if(d.el.paused) d.el.play().catch(()=>{}); else d.el.pause();
+}
+function mixTo(target, secs){
+  // porta il crossfader tutto sul deck target in "secs" secondi
+  audio(); ctx.resume();
+  const d = DK[target];
+  if(!d.id){ toast('Carica prima un brano sul deck ' + target); return; }
+  if(d.el.paused) d.el.play().catch(()=>{});
+  cancelAnimationFrame(xfAnim);
+  const from = S.mix.xf, to = target === 'A' ? 0 : 1, t0 = performance.now(), dur = Math.max(0.05, secs) * 1000;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    S.mix.xf = from + (to - from) * k; $('xfader').value = S.mix.xf; applyXf();
+    if(k < 1) xfAnim = requestAnimationFrame(step);
+    else { const o = DK[other(target)]; setTimeout(() => { if(S.mix.xf === to) o.el.pause(); }, 300); save(); renderDecks(); }
+  };
+  xfAnim = requestAnimationFrame(step);
+}
+function doMix(){ mixTo(other(onAir()), S.xfade); }
+
+Object.values(DK).forEach(d => {
+  d.el.addEventListener('play', renderDecks); d.el.addEventListener('pause', renderDecks);
+  d.el.addEventListener('loadedmetadata', renderDecks);
+  d.el.addEventListener('ended', () => {
+    if(d.n === onAir() && S.mix.automix){ const o = other(d.n); if(!DK[o].id || DK[o].el.ended){ const nx = nextPlayable(idxOf(d.id)); if(nx >= 0 && loadDeck(o, nx, true)) mixTo(o, 0.05); } }
+    renderDecks();
+  });
+});
+
+/* ---------- Loop: tempi, VU, automix ---------- */
+const rms = an => { if(!an) return 0; const a = new Float32Array(an.fftSize); an.getFloatTimeDomainData(a); let s = 0; for(const v of a) s += v*v; return Math.min(1, Math.sqrt(s/a.length) * 2.6); };
+function loop(){
+  for(const n of ['A','B']){
+    const d = DK[n], el = d.el, dur = el.duration || 0;
+    $('c'+n).textContent = fmt(el.currentTime);
+    $('r'+n).textContent = '-' + fmt(dur - el.currentTime);
+    $('pi'+n).style.width = dur ? (el.currentTime/dur*100) + '%' : '0';
+    $('pc'+n).style.left = dur ? (d.cue/dur*100) + '%' : '0';
+    $('vu'+n).style.height = (rms(d.nodes?.an) * 100) + '%';
+    // automix: il deck in onda sta finendo
+    if(S.mix.automix && n === onAir() && d.id && !el.paused && dur){
+      const left = (dur - el.currentTime) / el.playbackRate;
+      if(left > S.xfade + 1) autoArmed[n] = false;
+      if(!autoArmed[n] && left <= Math.max(S.xfade, 0.5)){
+        autoArmed[n] = true;
+        const o = other(n), nx = nextPlayable(idxOf(d.id));
+        if(nx >= 0 && loadDeck(o, nx, true)) mixTo(o, Math.min(S.xfade, left));
+      }
+    }
+  }
+  $('vuML').style.height = (rms(mAnL) * 100) + '%'; $('vuMR').style.height = (rms(mAnR) * 100) + '%';
+  const c = $('viz'), g = c.getContext('2d');
+  const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 48 * devicePixelRatio;
+  g.clearRect(0,0,W,H);
+  if(mAn){
+    const a = new Uint8Array(mAn.frequencyBinCount); mAn.getByteFrequencyData(a);
+    const nb = 48, bw = W / nb;
+    for(let i=0;i<nb;i++){ const h = Math.max(2, a[i]/255*H); g.fillStyle = i % 3 ? '#ff5a5f' : '#ffd23f'; g.fillRect(i*bw+1, H-h, bw-2, h); }
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- DJ render ---------- */
+function startMin(){ const [h,m] = (S.start||'21:00').split(':').map(Number); return h*60+m; }
+function clock(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; return String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0'); }
+
+function renderSet(){
+  let acc = startMin()*60;
+  const total = S.tracks.reduce((s,t)=>s+(t.dur||0),0) - Math.max(0,S.tracks.length-1)*S.xfade;
+  $('setSum').textContent = S.tracks.length ? `${S.tracks.length} brani · circa ${Math.round(Math.max(0,total)/60)} minuti · fine verso le ${clock((startMin()*60+Math.max(0,total))/60)}` : 'Scaletta vuota: aggiungi i primi brani';
+  const airId = DK[onAir()].id;
+  $('set').innerHTML = S.tracks.map((t,i) => {
+    const at = clock(acc/60); acc += (t.dur||0) - S.xfade;
+    const p = ph(t.phase);
+    return `<li class="${t.id===airId?'cur':''}" style="--c:${p.c}" data-i="${i}">
+      <span class="t">${at}<br>${fmt(t.dur)}</span>
+      <div><div class="n">${esc(t.title)}${urls[t.id]?'':'<span class="nofile">senza file</span>'}</div><div class="a">${esc(t.artist||'')}</div></div>
+      <div class="tools">
+        <select data-a="phase" aria-label="Fase">${PHASES.map(x=>`<option value="${x.id}" ${x.id===t.phase?'selected':''}>${x.n}</option>`).join('')}</select>
+        <select data-a="energy" aria-label="Energia">${[1,2,3,4,5].map(e=>`<option value="${e}" ${e==t.energy?'selected':''}>Energia ${e}</option>`).join('')}</select>
+        <button class="ld A ${DK.A.id===t.id?'on':''}" data-a="A" aria-label="Carica sul deck A">A</button>
+        <button class="ld B ${DK.B.id===t.id?'on':''}" data-a="B" aria-label="Carica sul deck B">B</button>
+        <button class="sm" data-a="up" aria-label="Sposta su"><svg class="i" viewBox="0 0 24 24"><path d="M12 6l7 8H5z"/></svg></button>
+        <button class="sm" data-a="down" aria-label="Sposta giù"><svg class="i" viewBox="0 0 24 24"><path d="M12 18l-7-8h14z"/></svg></button>
+        <button class="sm" data-a="del" aria-label="Togli dalla scaletta"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
+      </div></li>`;
+  }).join('');
+  $('energy').innerHTML = S.tracks.map(t=>`<span class="${t.id===airId?'cur':''}" title="${esc(t.title)}" style="height:${t.energy*20}%;background:${ph(t.phase).c}"></span>`).join('');
+  $('legend').innerHTML = PHASES.map(p=>`<span><b style="background:${p.c}"></b>${p.n}</span>`).join('') + '<span>· altezza = energia</span>';
+  $('sampleNote').hidden = !S.tracks.some(t=>t.artist==='Esempio');
+}
+function renderDecks(){
+  for(const n of ['A','B']){
+    const d = DK[n], t = S.tracks.find(x => x.id === d.id), on = d.id && !d.el.paused;
+    $('deck'+n).classList.toggle('on', !!on);
+    $('pico'+n).innerHTML = on ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+    $('play'+n).setAttribute('aria-label', (on ? 'Pausa' : 'Play') + ' deck ' + n);
+    $('t'+n).textContent = t ? t.title : 'Deck vuoto'; $('air'+n).style.visibility = n === onAir() ? 'visible' : 'hidden';
+    $('a'+n).textContent = t ? [t.artist, ph(t.phase).n, 'energia ' + t.energy].filter(Boolean).join(' · ') : `Carica un brano con il tasto ${n} della scaletta`;
+  }
+  renderSet();
+}
+function renderMix(){
+  for(const n of ['A','B']){
+    const m = S.mix[n];
+    ['trim','hi','mid','lo','filt','pan','fader'].forEach(k => { $(k+n).value = m[k]; });
+    $('otrim'+n).textContent = (m.trim>0?'+':'') + m.trim + ' dB';
+    ['hi','mid','lo'].forEach(k => $('o'+k+n).textContent = (m[k]>0?'+':'') + m[k] + ' dB');
+    $('ofilt'+n).textContent = filtLabel(m.filt);
+    $('opan'+n).textContent = Math.abs(m.pan) < 0.02 ? 'centro' : (m.pan < 0 ? 'sx ' : 'dx ') + Math.round(Math.abs(m.pan)*100);
+    $('tempo'+n).value = m.tempo; $('tv'+n).textContent = (m.tempo>0?'+':'') + m.tempo.toFixed(1) + '%';
+    $('kl'+n).checked = m.kl;
+    document.querySelectorAll(`[data-kill][data-d="${n}"]`).forEach(b => b.setAttribute('aria-pressed', !!m['kill' + (b.dataset.kill==='lo'?'Lo':'Hi')]));
+  }
+  $('master').value = S.mix.master; $('omaster').textContent = Math.round(S.mix.master*100) + '%';
+  $('xfader').value = S.mix.xf; $('curve').value = S.mix.curve; $('automix').checked = S.mix.automix;
+  $('xf').value = S.xfade; $('xfV').textContent = S.xfade + ' s';
+}
+
+/* ---------- Aggiunta brani ---------- */
+function parseName(name){
+  const base = name.replace(/\.[^.]+$/, '').replace(/_/g,' ').trim();
+  const m = base.split(/\s+-\s+/);
+  return m.length > 1 ? {artist:m[0], title:m.slice(1).join(' - ')} : {artist:'', title:base};
+}
+function addFiles(list){
+  const files = [...list].filter(f => f.type.startsWith('audio') || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(f.name));
+  if(!files.length) return [];
+  if(S.sample){ S.tracks = S.tracks.filter(t=>t.artist!=='Esempio'); S.sample = false; }
+  let relinked = 0; const added = [];
+  files.forEach(f => {
+    let t = S.tracks.find(x => x.file === f.name && !urls[x.id]);
+    if(t) relinked++;
+    else { const p = parseName(f.name); t = {id:uid(), title:p.title, artist:p.artist, dur:0, energy:3, phase:S.tracks.at(-1)?.phase || 'pista', file:f.name}; S.tracks.push(t); }
+    urls[t.id] = URL.createObjectURL(f); added.push(t);
+    const probe = new Audio(); probe.preload = 'metadata'; probe.src = urls[t.id];
+    probe.onloadedmetadata = () => { t.dur = probe.duration; save(); renderSet(); };
+  });
+  save(); renderSet();
+  toast(files.length + (files.length > 1 ? ' brani aggiunti' : ' brano aggiunto') + (relinked ? ` (${relinked} ricollegati)` : ''));
+  return added;
+}
+
+/* ---------- Dialog testo ---------- */
+let txtCb = null;
+function ask(title, html, cb){ $('txtT').textContent = title; $('txtBody').innerHTML = html; $('txtModal').hidden = false; txtCb = cb; $('txtBody').querySelector('input')?.focus(); }
+$('txtOk').onclick = () => { const cb = txtCb; $('txtModal').hidden = true; txtCb = null; cb && cb(); };
+$('txtNo').onclick = () => { $('txtModal').hidden = true; txtCb = null; };
+
+/* ---------- Karaoke ---------- */
+let lines = [], timed = false, lineIdx = 0;
+function parseLyrics(){
+  const raw = (S.lyrics || '').split(/\r?\n/);
+  const out = []; timed = false;
+  raw.forEach(l => {
+    const tags = [...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const text = l.replace(/\[[^\]]*\]/g,'').trim();
+    if(tags.length){ timed = true; tags.forEach(m => out.push({t:+m[1]*60 + +m[2], text})); }
+    else if(text) out.push({t:null, text});
+  });
+  lines = timed ? out.filter(l=>l.t!==null).sort((a,b)=>a.t-b.t) : out;
+  lineIdx = 0; renderLyr();
+}
+function renderLyr(){
+  if(timed){ const ct = kEl.currentTime; let i = 0; lines.forEach((l,n)=>{ if(l.t <= ct + .15) i = n; }); lineIdx = i; }
+  const L = lines.length ? lines : [{text:'Incolla il testo qui sotto'}];
+  const at = i => L[i] ? esc(L[i].text || '♪') : '&nbsp;';
+  $('lyr').innerHTML = `<p>${at(lineIdx-1)}</p><p class="now">${at(lineIdx)}</p><p>${at(lineIdx+1)}</p><p>${at(lineIdx+2)}</p>`;
+  $('kNextLine').hidden = timed;
+}
+kEl.addEventListener('timeupdate', () => {
+  const d = kEl.duration || 0;
+  $('kCur').textContent = fmt(kEl.currentTime); $('kDur').textContent = fmt(d);
+  $('kProgI').style.width = d ? (kEl.currentTime/d*100)+'%' : '0';
+  if(timed){ const prev = lineIdx; renderLyr(); if(prev !== lineIdx) {} }
+});
+const kIco = () => { $('kPlayIco').innerHTML = kEl.paused ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; };
+kEl.addEventListener('play', kIco); kEl.addEventListener('pause', kIco);
+kEl.addEventListener('ended', () => { const c = S.queue.find(q=>q.id===S.kCur); if(c) showVote(c); });
+
+function renderQueue(){
+  $('queue').innerHTML = S.queue.map((q,i)=>`<li class="${q.id===S.kCur?'cur':''}" data-i="${i}">
+    <span class="pos">${i+1}</span>
+    <div><b>${esc(q.name)}</b><div class="mute" style="font-size:14px">${esc(q.song||'')}</div></div>
+    <div class="row" style="gap:2px">
+      <button class="gold" data-a="mic" style="min-height:36px">${q.id===S.kCur?'Canta ora':'Al microfono'}</button>
+      <button class="sm" data-a="done" aria-label="Ha finito, vota"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></button>
+      <button class="sm" data-a="del" aria-label="Togli dalla coda"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
+    </div></li>`).join('') || '<li class="mute" style="display:block">Coda vuota: aggiungi chi vuole cantare</li>';
+  const c = S.queue.find(q=>q.id===S.kCur);
+  $('kSinger').textContent = c ? c.name : 'Nessuno';
+  $('kSong').textContent = c ? c.song : 'Scegli un cantante dalla coda';
+}
+let voting = null;
+function showVote(q){ voting = q; $('vote').hidden = false; $('voteWho').textContent = q.name; }
+$('voteBtns').innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-v="${n}">${n}</button>`).join('');
+$('voteBtns').onclick = e => {
+  const v = +e.target.dataset.v; if(!v || !voting) return;
+  S.scores.push({name:voting.name, song:voting.song, v});
+  S.queue = S.queue.filter(q=>q.id!==voting.id);
+  if(S.kCur===voting.id) S.kCur = S.queue[0]?.id || null;
+  toast(`${voting.name}: ${v} punti!`);
+  voting = null; $('vote').hidden = true; save(); renderQueue(); renderBoard();
+};
+function renderBoard(){
+  const by = {};
+  S.scores.forEach(s => { const b = by[s.name] ||= {name:s.name, tot:0, n:0}; b.tot += s.v; b.n++; });
+  const arr = Object.values(by).sort((a,b)=>b.tot-a.tot);
+  const max = arr[0]?.tot || 1;
+  $('board').innerHTML = arr.map((b,i)=>`<li><span class="pos" style="font-family:Unbounded,sans-serif">${i+1}</span><div><b>${esc(b.name)}</b> <span class="mute" style="font-size:14px">${b.n} ${b.n>1?'esibizioni':'esibizione'}</span><div class="bar" style="width:${b.tot/max*100}%"></div></div><span class="pts">${b.tot}</span></li>`).join('') || '<li class="mute" style="display:block">Ancora nessun voto. Quando qualcuno finisce, premi la stella accanto al suo nome.</li>';
+}
+
+/* ---------- Tabs ---------- */
+function setTab(t){ S.tab = t; $('dj').hidden = t!=='dj'; $('ka').hidden = t!=='ka'; $('tab-dj').setAttribute('aria-selected', t==='dj'); $('tab-ka').setAttribute('aria-selected', t==='ka'); save(); }
+
+/* ---------- Avvio ---------- */
+function start(saved){
+  load(saved);
+  S.mix = Object.assign({A:MIXDEF(), B:MIXDEF(), xf:0, curve:'smooth', master:0.9, automix:true}, S.mix || {});
+  S.mix.A = Object.assign(MIXDEF(), S.mix.A); S.mix.B = Object.assign(MIXDEF(), S.mix.B);
+  $('start').value = S.start;
+  $('lyrics').value = S.lyrics; $('vocalCut').checked = S.vocalCut;
+  $('changelog').innerHTML = CHANGELOG.map(c=>`<h3>${c.v} <span class="mute" style="font-family:Inter;font-weight:400;font-size:14px">${c.d}</span></h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('') + `<p class="note">FestaLive è prodotta da ${_gp}.</p>`;
+  document.querySelectorAll('.verTxt').forEach(e => e.textContent = VERSION);
+  setTab(S.tab); renderMix(); applyMix('A'); applyMix('B'); applyXf(); renderDecks(); parseLyrics(); renderQueue(); renderBoard();
+  window.claude?.hot?.snapshot?.(() => S);
+  requestAnimationFrame(loop);
+}
+
+$('tab-dj').onclick = () => setTab('dj');
+$('tab-ka').onclick = () => setTab('ka');
+$('verBtn').onclick = () => $('verModal').hidden = false;
+$('verClose').onclick = () => $('verModal').hidden = true;
+
+// Deck
+for(const n of ['A','B']){
+  const d = DK[n];
+  $('play'+n).onclick = () => toggleDeck(n);
+  $('cue'+n).onclick = () => { if(!d.id) return; d.el.pause(); d.el.currentTime = d.cue; };
+  $('setcue'+n).onclick = () => { if(!d.id) return; d.cue = d.el.currentTime; toast(`Cue del deck ${n} a ${fmt(d.cue)}`); };
+  $('load'+n).onclick = () => $('f'+n).click();
+  $('f'+n).onchange = e => { const t = addFiles(e.target.files)[0]; e.target.value = ''; if(t) loadDeck(n, idxOf(t.id), false); };
+  $('p'+n).onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if(d.el.duration) d.el.currentTime = (e.clientX - r.left) / r.width * d.el.duration; };
+  $('tempo'+n).oninput = e => { S.mix[n].tempo = +e.target.value; applyMix(n); renderMix(); save(); };
+  $('tempo'+n).ondblclick = () => { S.mix[n].tempo = 0; applyMix(n); renderMix(); save(); };
+  $('kl'+n).onchange = e => { S.mix[n].kl = e.target.checked; applyMix(n); save(); };
+}
+// Mixer
+$('mixer').addEventListener('input', e => {
+  const k = e.target.dataset.k, n = e.target.dataset.d; if(!k || !n) return;
+  S.mix[n][k] = +e.target.value; audio(); applyMix(n); renderMix(); save();
+});
+$('mixer').addEventListener('dblclick', e => {
+  const k = e.target.dataset.k, n = e.target.dataset.d; if(!k || !n) return;
+  S.mix[n][k] = MIXDEF()[k]; applyMix(n); renderMix(); save();
+});
+$('mixer').addEventListener('click', e => {
+  const b = e.target.closest('[data-kill]'); if(!b) return;
+  const n = b.dataset.d, key = 'kill' + (b.dataset.kill === 'lo' ? 'Lo' : 'Hi');
+  S.mix[n][key] = !S.mix[n][key]; audio(); applyMix(n); renderMix(); save();
+});
+$('master').oninput = e => { S.mix.master = +e.target.value; audio(); applyMaster(); renderMix(); save(); };
+$('master').ondblclick = () => { S.mix.master = 0.9; applyMaster(); renderMix(); save(); };
+$('xfader').oninput = e => { cancelAnimationFrame(xfAnim); S.mix.xf = +e.target.value; audio(); applyXf(); renderDecks(); save(); };
+$('xfader').ondblclick = () => { S.mix.xf = 0.5; applyXf(); renderMix(); renderDecks(); save(); };
+$('curve').onchange = e => { S.mix.curve = e.target.value; applyXf(); save(); };
+$('automix').onchange = e => { S.mix.automix = e.target.checked; save(); };
+$('xf').oninput = e => { S.xfade = +e.target.value; renderMix(); renderSet(); save(); };
+$('mixBtn').onclick = doMix;
+$('mixReset').onclick = () => { const keep = {tempo:[S.mix.A.tempo, S.mix.B.tempo]}; S.mix.A = Object.assign(MIXDEF(), {tempo:keep.tempo[0]}); S.mix.B = Object.assign(MIXDEF(), {tempo:keep.tempo[1]}); S.mix.master = 0.9; applyMix('A'); applyMix('B'); applyMaster(); renderMix(); save(); toast('Mixer azzerato'); };
+
+// Scaletta
+$('start').onchange = e => { S.start = e.target.value || '21:00'; save(); renderSet(); };
+$('addFilesBtn').onclick = () => $('files').click();
+$('files').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+const drop = $('drop');
+['dragover','dragenter'].forEach(x => drop.addEventListener(x, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(x => drop.addEventListener(x, () => drop.classList.remove('over')));
+drop.addEventListener('drop', e => { e.preventDefault(); addFiles(e.dataTransfer.files); });
+$('addTitleBtn').onclick = () => ask('Aggiungi brano (senza file)',
+  `<div style="display:grid;gap:10px"><label>Titolo <input id="nT" autocomplete="off"></label><label>Artista <input id="nA" autocomplete="off"></label><label>Durata (minuti) <input id="nD" type="number" min="1" max="20" step="0.5" value="3.5"></label></div>`,
+  () => { const ti = $('nT').value.trim(); if(!ti) return; if(S.sample){ S.tracks = S.tracks.filter(t=>t.artist!=='Esempio'); S.sample=false; }
+    S.tracks.push({id:uid(), title:ti, artist:$('nA').value.trim(), dur:(+$('nD').value||3.5)*60, energy:3, phase:S.tracks.at(-1)?.phase||'pista', file:null}); save(); renderSet(); });
+$('copySetBtn').onclick = () => {
+  let acc = startMin()*60;
+  const txt = `FestaLive · scaletta della serata (${_gp})\n` + S.tracks.map((t,i)=>{ const a = clock(acc/60); acc += (t.dur||0)-S.xfade; return `${a}  ${i+1}. ${t.artist ? t.artist+' - ' : ''}${t.title}  [${ph(t.phase).n}, energia ${t.energy}, ${fmt(t.dur)}]`; }).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>toast('Scaletta copiata')).catch(()=>ask('Copia la scaletta', `<textarea readonly>${esc(txt)}</textarea>`, null));
+};
+$('set').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const i = +b.closest('li').dataset.i, a = b.dataset.a, T = S.tracks;
+  if(a==='A' || a==='B'){ loadDeck(a, i, false); return; }
+  if(a==='up' && i>0) [T[i-1],T[i]] = [T[i],T[i-1]];
+  if(a==='down' && i<T.length-1) [T[i+1],T[i]] = [T[i],T[i+1]];
+  if(a==='del') T.splice(i,1);
+  save(); renderSet();
+});
+$('set').addEventListener('change', e => {
+  const s = e.target; const i = +s.closest('li').dataset.i;
+  if(s.dataset.a==='phase') S.tracks[i].phase = s.value;
+  if(s.dataset.a==='energy') S.tracks[i].energy = +s.value;
+  save(); renderDecks();
+});
+
+// Karaoke
+$('kLoad').onclick = () => $('kFile').click();
+$('kFile').onchange = e => { const f = e.target.files[0]; if(!f) return; audio(); kEl.src = URL.createObjectURL(f); S.kTitle = f.name; toast('Base caricata: ' + f.name); e.target.value=''; parseLyrics(); };
+$('kPlay').onclick = () => {
+  if(!kEl.src){ toast('Carica prima la base musicale'); return; }
+  audio(); ctx.resume();
+  if(kEl.paused){ Object.values(DK).forEach(d=>d.el.pause()); kEl.play().catch(()=>{}); } else kEl.pause();
+};
+$('kProg').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if(kEl.duration){ kEl.currentTime = (e.clientX-r.left)/r.width*kEl.duration; renderLyr(); } };
+$('kNextLine').onclick = () => { if(lineIdx < lines.length-1){ lineIdx++; renderLyr(); } };
+$('lyrReset').onclick = () => { lineIdx = 0; if(kEl.src) kEl.currentTime = 0; renderLyr(); };
+$('lyrics').oninput = e => { S.lyrics = e.target.value; save(); parseLyrics(); };
+$('vocalCut').onchange = e => { S.vocalCut = e.target.checked; audio(); applyCut(); save(); toast(S.vocalCut ? 'Voce tolta: funziona meglio con i brani dove la voce è al centro' : 'Voce originale'); };
+$('fsBtn').onclick = () => { const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen?.())?.catch?.(()=>toast('Schermo intero non disponibile qui')); };
+$('addSinger').onsubmit = e => {
+  e.preventDefault(); const n = $('sName').value.trim(); if(!n) return;
+  S.queue.push({id:uid(), name:n, song:$('sSong').value.trim()}); if(!S.kCur) S.kCur = S.queue.at(-1).id;
+  $('sName').value=''; $('sSong').value=''; $('sName').focus(); save(); renderQueue();
+};
+$('queue').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const q = S.queue[+b.closest('li').dataset.i];
+  if(b.dataset.a==='mic'){ S.kCur = q.id; lineIdx = 0; if(kEl.src) kEl.currentTime = 0; renderLyr(); }
+  if(b.dataset.a==='done') showVote(q);
+  if(b.dataset.a==='del'){ S.queue = S.queue.filter(x=>x.id!==q.id); if(S.kCur===q.id) S.kCur = null; }
+  save(); renderQueue();
+});
+$('resetBoard').onclick = () => ask('Azzerare la classifica?', '<p class="mute">Tutti i voti della serata verranno cancellati.</p>', () => { S.scores = []; save(); renderBoard(); });
+
+addEventListener('keydown', e => {
+  if(e.code !== 'Space' || /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return;
+  e.preventDefault();
+  if(S.tab==='dj') toggleDeck(onAir()); else if(!timed) $('kNextLine').click(); else $('kPlay').click();
+});
+addEventListener('keydown', e => { if(S.tab==='dj' && (e.key==='m'||e.key==='M') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) doMix(); });
+addEventListener('keydown', e => { if(e.key==='Escape'){ $('verModal').hidden = true; $('txtModal').hidden = true; } });
+
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
