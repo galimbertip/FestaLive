@@ -1,5 +1,9 @@
 # Changelog FestaLive · GPverse
 
+## V.1.3.0 · 26 dicembre 2026
+- Si può installare sul telefono e sul PC come un'app, con la sua icona
+- Icone nuove per DJ e Karaoke, create con GPverse Graphics Service
+
 ## V.1.2.0 · 20 dicembre 2026
 - Nuova grafica per PC con schermo 16:9: deck, mixer e scaletta stanno tutti in una schermata, senza scorrere
 - Deck con vinile grande, mixer più compatto con i comandi su due colonne e il visualizzatore nello spazio libero
