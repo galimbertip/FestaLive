@@ -1,5 +1,9 @@
 # Changelog FestaLive · GPverse
 
+## V.1.3.1 · 26 dicembre 2026
+- Mixer più leggibile: nomi e valori non si accavallano più, su PC e telefono
+- Filtro con valori corti: `< 800 Hz` lascia passare i suoni bassi, `> 800 Hz` quelli alti
+
 ## V.1.3.0 · 26 dicembre 2026
 - Si può installare sul telefono e sul PC come un'app, con la sua icona
 - Icone nuove per DJ e Karaoke, create con GPverse Graphics Service

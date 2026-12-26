@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   FestaLive — l'app per animare le feste
-  Prodotto da GPverse · V.1.3.0
+  Prodotto da GPverse · V.1.3.1
   (c) GPverse. Tutti i diritti riservati.
 -->
 <html lang="it">
@@ -11,7 +11,7 @@
 <title>FestaLive</title>
 <meta name="claude:search" content="FestaLive è un'app per animare le feste con due modalità: DJ, con doppio disco, mixer digitale (equalizzatore, filtro, fader, VU meter, crossfader) e scaletta della serata con fasi, curva dell'energia e orari, e Karaoke, per far cantare gli ospiti con testi sincronizzati, coda dei cantanti, rimozione della voce e classifica dei voti. Console a tutto schermo per PC 16:9, look da serata in discoteca con due vinili che girano, toni vino scuro, corallo e oro. Simile a una console DJ a due piatti e a una macchina karaoke da salotto.">
 <meta name="author" content="GPverse">
-<meta name="generator" content="GPverse FestaLive V.1.3.0">
+<meta name="generator" content="GPverse FestaLive V.1.3.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c0b16'/%3E%3Ccircle cx='28' cy='34' r='20' fill='%23ffd23f'/%3E%3Cpath d='M12 30h32M10 38h36M16 22h24M16 46h24M28 14v40M19 16q-6 18 0 36M37 16q6 18 0 36' stroke='%231c0b16' stroke-width='2' fill='none'/%3E%3Crect x='42' y='8' width='12' height='22' rx='6' fill='%23ff5a5f'/%3E%3Cpath d='M48 30v10' stroke='%23ff5a5f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -92,22 +92,26 @@ input[type=range]{min-height:auto;padding:0;accent-color:var(--dc,var(--acc));wi
 .mixer{display:grid;gap:12px}
 .mixer h2{font-size:20px}
 .strips{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
-.strip{display:grid;gap:6px;background:var(--bg);border-radius:14px;padding:10px;border-top:4px solid var(--dc)}
+.strip{display:grid;gap:6px;background:var(--bg);border-radius:14px;padding:10px;border-top:4px solid var(--dc);container-type:inline-size}
 .strip.sA{--dc:var(--acc)}.strip.sB{--dc:var(--teal)}
 .strip h3{margin:0;font-size:15px;color:var(--dc)}
-.knob{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;color:var(--mute);gap:0 6px;align-items:center}
-.knob input{grid-column:1/-1}
-.knob output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.knob{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;color:var(--mute);gap:0 6px;align-items:center}
+.knob input{flex:0 0 100%}
+.knob output{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
 .sbody,.knobs{display:grid;gap:6px}
+/* canale stretto (telefoni piccoli): nome e valore su due righe fisse, così il comando non salta mentre lo muovi */
+@container (max-width:104px){.knob{display:grid;justify-content:stretch}}
 .fadebox{display:flex;gap:8px;justify-content:center;align-items:stretch;height:150px;margin-top:4px}
 input.vf{writing-mode:vertical-lr;direction:rtl;width:36px;height:150px}
 .vu{width:12px;background:#0006;border-radius:4px;display:flex;flex-direction:column-reverse;overflow:hidden}
 .vu i{display:block;width:100%;height:0;background:linear-gradient(0deg,#3fd2c7 0 60%,#ffd23f 60% 85%,#ff5a5f 85%)}
 .mst{display:grid;gap:6px;justify-items:center;background:var(--bg);border-radius:14px;padding:10px;border-top:4px solid var(--gold);align-content:start}
 .mst h3{margin:0;font-size:15px;color:var(--gold)}
-.kill{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.kill{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:4px}
 .kill button{min-height:32px;padding:0 4px;font-size:12px;white-space:nowrap;background:var(--bg3)}
 .kill button[aria-pressed=true]{background:var(--acc);color:#1c0b16}
+/* telefono: i due canali affiancati e il Master sotto, così nomi e valori hanno spazio */
+@media(max-width:480px){.strips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mst{order:3;grid-column:1/-1}}
 .xfbox{background:var(--bg);border-radius:14px;padding:12px;display:grid;gap:8px}
 .xfbox .lab{display:flex;justify-content:space-between;font-family:Unbounded,sans-serif;font-weight:800}
 .xfbox .lab span:first-child{color:var(--acc)}.xfbox .lab span:last-child{color:var(--teal)}
@@ -149,15 +153,17 @@ button.ld.on{background:var(--dc);color:#1c0b16}
   main .wrap{padding-block:12px}
   footer{padding:4px 16px 8px;font-size:12px}
   #dj:not([hidden]){display:grid;gap:12px}
-  .djtop{margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"a m b"}
+  .djtop{margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"a m b"}
   .deck{align-self:stretch;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"h h" "v c";align-content:center;column-gap:20px}
   .deck .vinyl{width:100%;max-width:clamp(140px,28vh,320px);justify-self:center;align-self:center}
   .dt{font-size:20px}
   .panel{padding:14px}
   .mixer{gap:8px;align-content:center}
   .mixT{display:none}
-  .sbody{grid-template-columns:minmax(0,1fr) auto;align-items:end}
-  .knobs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
+  .knobs{gap:4px 12px}
+  /* si decide sulla larghezza vera del canale, non su quella della finestra */
+  @container (min-width:164px){.sbody{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
+  @container (min-width:254px){.knobs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.knob{font-size:12px}}
   .knobs .kill{grid-column:1/-1}
   .fadebox{height:clamp(100px,14vh,170px);margin:0}input.vf{height:clamp(100px,14vh,170px)}
   .mst .fadebox{height:clamp(110px,17vh,190px)}.mst input.vf{height:clamp(110px,17vh,190px)}
@@ -175,11 +181,14 @@ button.ld.on{background:var(--dc);color:#1c0b16}
   #ka:not([hidden]){grid-template-columns:minmax(0,2.3fr) minmax(320px,1fr)}
   #ka .stage{min-height:70vh}
 }
-@media (min-width:1100px) and (max-width:1499px){
-  .knobs{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px) and (max-width:1279px){
+  .xfbox .row{flex-wrap:wrap}
+}
+@media (min-width:1500px){
+  .djtop{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
 }
 /* PC con abbastanza spazio (sotto i 1500px di larghezza il mixer è più alto): tutto in una schermata, senza scorrere */
-@media (min-width:1500px) and (min-height:880px),(min-width:1100px) and (min-height:1040px){
+@media (min-width:1500px) and (min-height:880px),(min-width:1280px) and (min-height:1040px){
   html,body{height:100%}
   body{display:flex;flex-direction:column;overflow:hidden}
   main{flex:1;min-height:0}
@@ -244,7 +253,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
     <button id="tab-dj" role="tab" aria-selected="true"><svg class="ti" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" class="tp"/><path d="M6.6 12A5.4 5.4 0 0 1 12 6.6M17.4 12a5.4 5.4 0 0 1-5.4 5.4"/><path d="M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z" fill="currentColor"/></g></svg>DJ</button>
     <button id="tab-ka" role="tab" aria-selected="false"><svg class="ti" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5a3 3 0 0 1 6 0V11.5a3 3 0 0 1-6 0Z" class="tp"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></g></svg>Karaoke</button>
   </div>
-  <button class="ver" id="verBtn"><span class="verTxt">V.1.3.0</span></button>
+  <button class="ver" id="verBtn"><span class="verTxt">V.1.3.1</span></button>
 </div></header>
 
 <main><div class="wrap">
@@ -401,7 +410,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
 </section>
 
 </div></main>
-<footer>FestaLive <span class="verTxt">V.1.3.0</span> · prodotto da <b id="gpv">GPverse</b> · i file audio restano sul tuo dispositivo</footer>
+<footer>FestaLive <span class="verTxt">V.1.3.1</span> · prodotto da <b id="gpv">GPverse</b> · i file audio restano sul tuo dispositivo</footer>
 
 <div class="modal" id="verModal" hidden>
   <div class="box" role="dialog" aria-labelledby="verT">
@@ -421,13 +430,16 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px 30px
 
 <script>
 {
-/* GPverse · FestaLive · V.1.3.0 */
+/* GPverse · FestaLive · V.1.3.1 */
 const _gp = atob('R1B2ZXJzZQ=='); // GPverse
-const VERSION = 'V.1.3.0';
+const VERSION = 'V.1.3.1';
 const ROADMAP = [
   {t:'Karaoke automatico', d:'Carichi una canzone qualsiasi: l\'app separa la base dalla voce, suona solo la base e ricava da sola il testo sincronizzato su cui cantare.'}
 ];
 const CHANGELOG = [
+  {v:'V.1.3.1', d:'26 dicembre 2026', items:[
+    "Mixer più leggibile: nomi e valori non si accavallano più, su PC e telefono",
+    "Filtro con valori corti: < 800 Hz lascia passare i suoni bassi, > 800 Hz quelli alti"]},
   {v:'V.1.3.0', d:'26 dicembre 2026', items:[
     "Si può installare sul telefono e sul PC come un'app, con la sua icona",
     "Icone nuove per DJ e Karaoke, create con GPverse Graphics Service",
@@ -563,7 +575,10 @@ function audio(){
 function applyCut(){ if(!kNodes) return; kNodes.direct.gain.value = S.vocalCut ? 0 : 1; kNodes.cut.gain.value = S.vocalCut ? 1 : 0; }
 const db = v => Math.pow(10, v/20);
 const set = (p, v) => p.setTargetAtTime(v, ctx.currentTime, 0.015);
-function filtLabel(v){ return Math.abs(v) < 0.02 ? 'aperto' : v < 0 ? 'passa-basso ' + Math.round(filtFreq(v)) + ' Hz' : 'passa-alto ' + Math.round(filtFreq(v)) + ' Hz'; }
+function filtLabel(v){ // < = passano solo i suoni più bassi, > = solo quelli più alti
+  if(Math.abs(v) < 0.02) return 'aperto';
+  const f = filtFreq(v), t = f < 1000 ? Math.round(f) + ' Hz' : (f < 10000 ? (f/1000).toFixed(1).replace('.', ',') : Math.round(f/1000)) + ' kHz';
+  return (v < 0 ? '< ' : '> ') + t; }
 function filtFreq(v){ return v < 0 ? 20000 * Math.pow(0.006, -v) : 20 * Math.pow(250, v); }
 function applyMix(n){
   const m = S.mix[n], d = DK[n];
