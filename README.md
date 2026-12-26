@@ -16,7 +16,7 @@ Versione attuale: **V.1.3.0** (vedi [CHANGELOG.md](CHANGELOG.md))
 - Coda dei cantanti, voto della giuria da 1 a 10 e classifica della serata.
 
 ## Su PC
-Su uno schermo 16:9 (da 1100 px di larghezza e almeno 880 px di altezza utile) la console sta tutta in una schermata: deck A, mixer e deck B in alto e la scaletta in basso. Su schermi più bassi la pagina scorre, mentre su tablet e telefono i pannelli si impilano.
+Su uno schermo 16:9 (da 1500 px di larghezza e almeno 880 px di altezza utile, oppure da 1100 × 1040 px) la console sta tutta in una schermata: deck A, mixer e deck B in alto e la scaletta in basso. Su schermi più bassi la pagina scorre, mentre su tablet e telefono i pannelli si impilano.
 
 ## Roadmap
 - **Karaoke automatico**: carichi una canzone qualsiasi, l'app separa la base dalla voce, suona solo la base e ricava da sola il testo sincronizzato su cui cantare.
